@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商业知识学习系统 - 混合题型</title>
+    <style>
+        /* ========== 全局重置 & 基础 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 960px;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(0, 20, 40, 0.12);
+            padding: 32px 36px;
+            position: relative;
+            transition: all 0.2s;
+        }
+        @media (max-width: 640px) {
+            .app-container {
+                padding: 20px 16px;
+                border-radius: 20px;
+            }
+        }
+
+        /* ========== 通用组件 ========== */
+        .page {
+            display: none;
+            animation: fadeUp 0.35s ease;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(18px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1a2a3a;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-subtitle {
+            color: #5e6f7e;
+            font-size: 15px;
+            margin-bottom: 24px;
+            border-left: 3px solid #4A90D9;
+            padding-left: 14px;
+            background: #f7faff;
+            border-radius: 0 8px 8px 0;
+            line-height: 1.6;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 16px;
+            border: none;
+            background: #e8edf3;
+            color: #1a2a3a;
+            cursor: pointer;
+            transition: all 0.2s;
+            gap: 6px;
+            user-select: none;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: #4A90D9; color: #fff; }
+        .btn-primary:hover { background: #3a7bc8; }
+        .btn-success { background: #2ecc71; color: #fff; }
+        .btn-success:hover { background: #27ae60; }
+        .btn-danger { background: #e74c3c; color: #fff; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-warning { background: #f39c12; color: #fff; }
+        .btn-warning:hover { background: #d68910; }
+        .btn-outline { background: transparent; border: 2px solid #4A90D9; color: #4A90D9; }
+        .btn-outline:hover { background: #4A90D9; color: #fff; }
+        .btn-sm { padding: 6px 18px; font-size: 14px; }
+        .btn-block { width: 100%; justify-content: center; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+        .btn-success-outline { background: transparent; border: 2px solid #2ecc71; color: #2ecc71; }
+        .btn-success-outline:hover { background: #2ecc71; color: #fff; }
+        .btn-xs { padding: 4px 12px; font-size: 12px; }
+
+        /* ========== 登录页 ========== */
+        .login-header { text-align: center; margin-bottom: 30px; }
+        .login-header .logo-icon { font-size: 48px; display: block; margin-bottom: 6px; }
+        .login-header h1 { font-size: 30px; font-weight: 800; color: #1a2a3a; letter-spacing: -0.5px; }
+        .login-header p { color: #5e6f7e; font-size: 16px; margin-top: 4px; }
+        .login-form { max-width: 420px; margin: 0 auto 20px; }
+        .login-form label { display: block; font-weight: 600; color: #1a2a3a; margin-bottom: 6px; font-size: 15px; }
+        .login-form select { width: 100%; padding: 14px 18px; border-radius: 14px; border: 2px solid #dce4ec; font-size: 16px; background: #fafcff; transition: border 0.2s; outline: none; color: #1a2a3a; appearance: auto; }
+        .login-form select:focus { border-color: #4A90D9; box-shadow: 0 0 0 4px rgba(74,144,217,0.15); }
+        .login-form .btn { margin-top: 18px; }
+        .login-footer { text-align: center; margin-top: 16px; font-size: 14px; }
+        .login-footer a { color: #4A90D9; cursor: pointer; font-weight: 600; text-decoration: none; }
+        .login-footer a:hover { text-decoration: underline; }
+
+        /* ========== 学习页 ========== */
+        .learn-progress { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+        .learn-progress .dot { width: 36px; height: 36px; border-radius: 50%; background: #e8edf3; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #8a9aa8; transition: all 0.3s; border: 2px solid transparent; }
+        .learn-progress .dot.done { background: #2ecc71; color: #fff; border-color: #27ae60; }
+        .learn-progress .dot.active { background: #4A90D9; color: #fff; border-color: #3a7bc8; transform: scale(1.08); box-shadow: 0 4px 14px rgba(74,144,217,0.35); }
+        .learn-progress .dot.locked { opacity: 0.5; }
+
+        .learn-card { background: #f9fcff; border-radius: 18px; padding: 24px 28px; border: 2px solid #e8edf3; margin-bottom: 20px; transition: border 0.3s, background 0.3s; }
+        .learn-card.done { border-color: #2ecc71; background: #f0faf5; }
+        .learn-card .learn-index { font-weight: 700; color: #4A90D9; font-size: 14px; display: inline-block; background: #e4edf9; padding: 2px 14px; border-radius: 30px; margin-bottom: 10px; }
+        .learn-card .learn-content { font-size: 17px; line-height: 1.8; color: #1a2a3a; margin-bottom: 14px; padding: 4px 0; }
+        .learn-card .learn-input-area { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        .learn-card .learn-input-area input { flex: 1; min-width: 160px; padding: 12px 16px; border-radius: 12px; border: 2px solid #dce4ec; font-size: 15px; transition: border 0.2s; outline: none; background: #fff; }
+        .learn-card .learn-input-area input:focus { border-color: #4A90D9; box-shadow: 0 0 0 4px rgba(74,144,217,0.12); }
+        .learn-card .learn-input-area input:disabled { background: #f0f4f8; opacity: 0.7; }
+        .learn-card .learn-status { font-size: 15px; font-weight: 600; margin-left: 4px; display: inline-flex; align-items: center; gap: 6px; }
+        .learn-card .learn-status.success { color: #27ae60; }
+        .learn-card .learn-status.error { color: #e74c3c; }
+        .learn-card .learn-status.wait { color: #8a9aa8; }
+        .learn-complete-msg { text-align: center; padding: 18px; background: #e8f8ef; border-radius: 16px; margin-top: 10px; font-size: 17px; font-weight: 600; color: #1a6e3a; }
+
+        /* ========== 答题页 ========== */
+        .quiz-progress { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+        .quiz-progress .bar-bg { flex: 1; min-width: 100px; height: 8px; background: #e8edf3; border-radius: 10px; overflow: hidden; }
+        .quiz-progress .bar-fill { height: 100%; background: linear-gradient(90deg, #4A90D9, #6ab0ff); border-radius: 10px; transition: width 0.4s ease; width: 0%; }
+        .quiz-progress .q-counter { font-weight: 700; color: #1a2a3a; font-size: 15px; white-space: nowrap; }
+
+        .quiz-card { background: #f9fcff; border-radius: 18px; padding: 28px 30px; border: 2px solid #e8edf3; margin-bottom: 20px; }
+        .quiz-card .q-text { font-size: 19px; font-weight: 600; color: #1a2a3a; line-height: 1.6; margin-bottom: 20px; }
+        .quiz-card .options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-card .options .opt { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 14px; border: 2px solid #e8edf3; background: #fff; cursor: pointer; transition: all 0.2s; font-size: 16px; color: #1a2a3a; }
+        .quiz-card .options .opt:hover:not(.disabled) { border-color: #4A90D9; background: #f2f8ff; transform: translateX(4px); }
+        .quiz-card .options .opt .letter { font-weight: 700; color: #4A90D9; width: 28px; flex-shrink: 0; }
+        .quiz-card .options .opt.selected { border-color: #4A90D9; background: #e8f1fe; }
+        .quiz-card .options .opt.correct { border-color: #2ecc71; background: #e8f8ef; }
+        .quiz-card .options .opt.correct .letter { color: #27ae60; }
+        .quiz-card .options .opt.wrong { border-color: #e74c3c; background: #fdeaea; }
+        .quiz-card .options .opt.wrong .letter { color: #e74c3c; }
+        .quiz-card .options .opt.disabled { cursor: default; opacity: 0.85; }
+        .quiz-card .options .opt.disabled:hover { transform: none; border-color: #e8edf3; background: #fff; }
+        .quiz-card .options .opt.disabled.selected { border-color: #4A90D9; background: #e8f1fe; }
+        .quiz-card .options .opt.disabled.correct { border-color: #2ecc71; background: #e8f8ef; }
+        .quiz-card .options .opt.disabled.wrong { border-color: #e74c3c; background: #fdeaea; }
+        .quiz-card .options .opt .checkmark { margin-left: auto; font-size: 18px; }
+        .quiz-card .fill-area { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+        .quiz-card .fill-area input { flex: 1; padding: 12px 16px; border-radius: 12px; border: 2px solid #dce4ec; font-size: 16px; outline: none; transition: border 0.2s; }
+        .quiz-card .fill-area input:focus { border-color: #4A90D9; box-shadow: 0 0 0 4px rgba(74,144,217,0.12); }
+        .quiz-card .fill-area input:disabled { background: #f0f4f8; }
+        .quiz-card .fill-feedback { margin-top: 10px; font-weight: 600; }
+        .quiz-card .fill-feedback.correct { color: #27ae60; }
+        .quiz-card .fill-feedback.wrong { color: #e74c3c; }
+
+        .quiz-nav { display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
+
+        /* ========== 结果页 ========== */
+        .result-box { text-align: center; padding: 30px 20px; }
+        .result-box .big-icon { font-size: 72px; display: block; margin-bottom: 10px; }
+        .result-box .score-display { font-size: 56px; font-weight: 800; color: #1a2a3a; line-height: 1.2; }
+        .result-box .score-display span { font-size: 28px; font-weight: 400; color: #5e6f7e; }
+        .result-box .result-status { font-size: 22px; font-weight: 700; margin: 12px 0 18px; }
+        .result-box .result-status.pass { color: #27ae60; }
+        .result-box .result-status.fail { color: #e74c3c; }
+        .result-box .result-detail { color: #5e6f7e; font-size: 15px; margin-bottom: 24px; line-height: 1.7; }
+        .result-box .result-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+        /* ========== 教师后台 ========== */
+        .admin-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+        .admin-header .admin-title { font-size: 22px; font-weight: 700; color: #1a2a3a; }
+        .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 22px; }
+        .admin-stats .stat-card { background: #f9fcff; border-radius: 14px; padding: 14px 18px; border: 1px solid #e8edf3; text-align: center; }
+        .admin-stats .stat-card .num { font-size: 28px; font-weight: 700; color: #1a2a3a; }
+        .admin-stats .stat-card .label { font-size: 13px; color: #5e6f7e; }
+        .admin-table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid #e8edf3; }
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 650px; }
+        .admin-table th { background: #f2f6fc; color: #1a2a3a; font-weight: 700; padding: 12px 14px; text-align: left; border-bottom: 2px solid #dce4ec; white-space: nowrap; }
+        .admin-table td { padding: 10px 14px; border-bottom: 1px solid #eef3f7; color: #1a2a3a; vertical-align: middle; }
+        .admin-table tr:last-child td { border-bottom: none; }
+        .admin-table .badge { display: inline-block; padding: 2px 12px; border-radius: 30px; font-size: 12px; font-weight: 700; }
+        .badge-pass { background: #d5f5e3; color: #1a6e3a; }
+        .badge-fail { background: #fde2d7; color: #a93226; }
+        .badge-pending { background: #fef9e7; color: #9a7d0a; }
+        .admin-empty { text-align: center; padding: 40px 20px; color: #8a9aa8; font-size: 16px; }
+
+        .text-center { text-align: center; }
+        .mt-12 { margin-top: 12px; }
+        .mt-18 { margin-top: 18px; }
+        .mt-24 { margin-top: 24px; }
+        .hidden { display: none !important; }
+        .flex-wrap { flex-wrap: wrap; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f4f8; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #c4d0db; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8b8c8; }
+
+        .toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); background: #1a2a3a; color: #fff; padding: 12px 28px; border-radius: 40px; font-size: 15px; font-weight: 600; box-shadow: 0 8px 30px rgba(0,0,0,0.2); z-index: 999; opacity: 0; transition: opacity 0.4s ease, transform 0.4s ease; pointer-events: none; max-width: 90%; text-align: center; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.success { background: #27ae60; }
+        .toast.error { background: #e74c3c; }
+        .toast.info { background: #4A90D9; }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast"></div>
+
+    <div class="app-container" id="app">
+
+        <!-- 登录页 -->
+        <div class="page active" id="page-login">
+            <div class="login-header">
+                <span class="logo-icon">📚</span>
+                <h1>商业知识学习</h1>
+                <p>选择你的姓名，开始学习挑战</p>
+            </div>
+            <div class="login-form">
+                <label for="studentSelect">👤 选择学生</label>
+                <select id="studentSelect"></select>
+                <button class="btn btn-primary btn-block" id="btnLogin">🚀 进入学习</button>
+            </div>
+            <div class="login-footer">
+                <a id="btnAdminGo">👨‍🏫 教师后台（需密码）</a>
+                &nbsp;·&nbsp;
+                <span style="color:#8a9aa8;font-size:13px;">v2.1</span>
+            </div>
+        </div>
+
+        <!-- 学习页 -->
+        <div class="page" id="page-learn">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
+                <div class="page-title">📖 知识点学习</div>
+                <span style="font-size:14px;color:#5e6f7e;" id="learnUserName"></span>
+            </div>
+            <div class="page-subtitle">
+                依次学习下方 <strong>8 个知识点</strong>，每个知识点需输入 <strong>关键词</strong> 确认已掌握。
+                全部学完后自动解锁答题。
+            </div>
+            <div class="learn-progress" id="learnProgress"></div>
+            <div id="learnCardsContainer"></div>
+            <div id="learnCompleteArea" class="hidden">
+                <div class="learn-complete-msg">✅ 太棒了！所有知识点已学完，点击下方按钮开始答题！</div>
+                <div class="text-center mt-18">
+                    <button class="btn btn-success" id="btnGoQuiz">📝 开始答题</button>
+                </div>
+            </div>
+            <div class="text-center mt-18">
+                <button class="btn btn-outline btn-sm" id="btnLearnBack">← 返回登录</button>
+            </div>
+        </div>
+
+        <!-- 答题页 -->
+        <div class="page" id="page-quiz">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:4px;">
+                <div class="page-title">🧠 答题挑战</div>
+                <span style="font-size:14px;color:#5e6f7e;" id="quizUserName"></span>
+            </div>
+            <div class="page-subtitle">
+                共 <strong>20 题</strong>（含单选、多选、填空），答对 <strong>16 题</strong> 及以上为合格。加油！💪
+            </div>
+            <div class="quiz-progress">
+                <span class="q-counter" id="quizCounter">1 / 20</span>
+                <div class="bar-bg"><div class="bar-fill" id="quizBar"></div></div>
+            </div>
+            <div class="quiz-card" id="quizCard">
+                <div class="q-text" id="qText">加载题目...</div>
+                <div class="options" id="qOptions"></div>
+                <div id="fillContainer" class="hidden">
+                    <div class="fill-area">
+                        <input type="text" id="fillInput" placeholder="请输入答案…" autocomplete="off">
+                        <button class="btn btn-primary btn-sm" id="fillSubmit">确认</button>
+                    </div>
+                    <div id="fillFeedback" class="fill-feedback"></div>
+                </div>
+            </div>
+            <div class="quiz-nav">
+                <button class="btn btn-outline btn-sm" id="btnQuizBack">← 返回</button>
+                <button class="btn btn-primary" id="btnNextQuestion" disabled>下一题 →</button>
+            </div>
+        </div>
+
+        <!-- 结果页 -->
+        <div class="page" id="page-result">
+            <div class="result-box">
+                <span class="big-icon" id="resultIcon">🎉</span>
+                <div class="score-display" id="resultScore">0 <span>/ 20</span></div>
+                <div class="result-status" id="resultStatus">——</div>
+                <div class="result-detail" id="resultDetail"></div>
+                <div class="result-actions">
+                    <button class="btn btn-outline" id="btnResultHome">🏠 返回首页</button>
+                    <button class="btn btn-warning" id="btnResultRetry" style="display:none;">🔄 重新挑战</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 教师后台 -->
+        <div class="page" id="page-admin">
+            <div class="admin-header">
+                <div class="admin-title">👨‍🏫 教师后台</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn btn-outline btn-sm" id="btnAdminRefresh">🔄 刷新数据</button>
+                    <button class="btn btn-outline btn-sm" id="btnAdminBack">← 返回登录</button>
+                </div>
+            </div>
+            <div class="admin-stats" id="adminStats"></div>
+            <div class="admin-table-wrap">
+                <table class="admin-table" id="adminTable">
+                    <thead><tr><th>姓名</th><th>学习进度</th><th>得分</th><th>状态</th><th>尝试次数</th><th>操作</th></tr></thead>
+                    <tbody id="adminTbody"></tbody>
+                </table>
+            </div>
+            <div id="adminEmpty" class="admin-empty">暂无学生数据</div>
+        </div>
+
+    </div>
+
+    <script>
+        // ========================================================================
+        //  数据
+        // ========================================================================
+
+        const STUDENT_NAMES = [
+            '蔡子睿','陈俊恺','陈峻浩','陈凯轩','成焱轩','池杨杨',
+            '单子骞','冯之谦','高安琪','谷亚骏','何夏影','胡佳依旋',
+            '黄皓楠','李雨婷','林宸宇','林政伟','刘昊','刘思辰',
+            '刘雨欣','彭子淇','全子贤','阮万锐','时嘉祥','宋超翔',
+            '孙凌怡','覃芳菲','王晨曦','王同鑫','王滢洛','王子康',
+            '魏欣晨','翁舒婷','吴佳栩','吴俊熙','吴优璇','谢子贤',
+            '姚纪辰','尤忠旭','张钦','郑若烯','郑宇杭','朱智瑞',
+            '卓一依','邹静怡'
+        ];
+
+        const KNOWLEDGE = [
+            { id:1, title:'商业类型', content:'商业类型主要分为零售业和批发业，其中直接面向最终消费者的是零售业，面向生产者/经营者的是批发业。', keywords:['零售业','批发业','最终消费者'] },
+            { id:2, title:'零售业态', content:'零售业态分为有店铺零售和无店铺零售两类，有店铺零售的形式包括便利店、超市、百货商店、购物中心等；无店铺零售的核心是网络零售。', keywords:['有店铺零售','无店铺零售','网络零售'] },
+            { id:3, title:'商业概念', content:'商业概念：商业是指以交易为基础的经济活动，涉及商品或服务的生产、分销、交换和消费。', keywords:['交易','经济活动'] },
+            { id:4, title:'零售业概念', content:'零售业概念：是指直接向最终消费者销售商品或服务的商业活动，包括传统零商、百货商店、超市和面向个人消费者的电商等从事的商业活动。', keywords:['最终消费者','零售业'] },
+            { id:5, title:'电子商务概念', content:'电子商务概念：电子商务是经济活动主体之间利用现代信息技术开展的商务贸易活动。它涵盖了从商品推广、销售到售后服务等一系列的商业流程，是现代信息技术与商业模式结合的产物。', keywords:['现代信息技术','电子商务'] },
+            { id:6, title:'新零售基本概念', content:'新零售基本概念：新零售是一种融合线上、线下及物流的新型商业模式，运用先进技术手段和创新理念，通过传统零售业进行转型升级对商品的生产、流通和销售过程进行升级改造，为消费者提供更加高效、个性化的购物体验。', keywords:['线上、线下及物流','新零售'] },
+            { id:7, title:'新零售特征', content:'新零售特征：渠道一体化，经营数字化、门店智能化、物流智能化', keywords:['渠道一体化','经营数字化','门店智能化','物流智能化'] },
+            { id:8, title:'新零售技术', content:'新零售技术：大数据分析、云计算、物联网、人工智能、移动支付、VR/AR、智能机器人、智能货架/库存系统、区块链、5G。', keywords:['大数据分析','云计算','物联网','人工智能','移动支付','VR/AR','智能机器人','智能货架/库存系统','区块链','5G'] }
+        ];
+
+        // 题库：混合题型，共20题（15单选 + 3多选 + 2填空）
+        const QUIZ_QUESTIONS = [
+            // 原有的15道单选
+            { type:'single', text:'商业类型中，直接面向最终消费者的是？', options:['零售业','批发业','两者都是','两者都不是'], answer:0 },
+            { type:'single', text:'商业类型中，面向生产者/经营者的是？', options:['零售业','批发业','两者都是','两者都不是'], answer:1 },
+            { type:'single', text:'以下哪个不属于有店铺零售？', options:['便利店','超市','网络零售','百货商店'], answer:2 },
+            { type:'single', text:'无店铺零售的核心是？', options:['便利店','超市','网络零售','购物中心'], answer:2 },
+            { type:'single', text:'商业是指以什么为基础的经济活动？', options:['生产','交易','分销','消费'], answer:1 },
+            { type:'single', text:'零售业是指直接向谁销售商品或服务的商业活动？', options:['生产者','最终消费者','经营者','中间商'], answer:1 },
+            { type:'single', text:'电子商务是利用什么开展的商务贸易活动？', options:['传统技术','现代信息技术','人工服务','物流配送'], answer:1 },
+            { type:'single', text:'新零售融合了哪些元素？', options:['线上、线下及物流','线上、线下及生产','生产、流通及销售','推广、销售及售后'], answer:0 },
+            { type:'single', text:'以下哪个不是新零售的特征？', options:['渠道一体化','经营数字化','生产自动化','物流智能化'], answer:2 },
+            { type:'single', text:'以下哪个是新零售技术？', options:['大数据分析','传统印刷','人工记账','电话营销'], answer:0 },
+            { type:'single', text:'新零售中，门店智能化属于？', options:['新零售特征','新零售技术','新零售概念','新零售模式'], answer:0 },
+            { type:'single', text:'以下哪个不是新零售技术？', options:['云计算','物联网','人工智能','传统零售'], answer:3 },
+            { type:'single', text:'零售业态分为哪两类？', options:['有店铺零售和无店铺零售','线上零售和线下零售','传统零售和现代零售','大型零售和小型零售'], answer:0 },
+            { type:'single', text:'有店铺零售的形式包括？', options:['便利店、超市、百货商店、购物中心','网络零售、电视购物','直销、邮购','自动售货机'], answer:0 },
+            { type:'single', text:'电子商务涵盖了从什么到售后服务的一系列商业流程？', options:['生产','商品推广','物流','分销'], answer:1 },
+            // 新增 3 道多选题
+            { type:'multi', text:'下列哪些属于新零售特征？', options:['渠道一体化','经营数字化','门店智能化','生产自动化'], answer:[0,1,2] },
+            { type:'multi', text:'以下哪些技术属于新零售常用技术？', options:['大数据分析','云计算','物联网','传统印刷'], answer:[0,1,2] },
+            { type:'multi', text:'有店铺零售的形式包括？', options:['便利店','超市','购物中心','网络零售'], answer:[0,1,2] },
+            // 新增 2 道填空题
+            { type:'fill', text:'商业是以 ______ 为基础的经济活动。', answer:['交易'] },
+            { type:'fill', text:'无店铺零售的核心是 ______ 。', answer:['网络零售'] }
+        ];
+
+        // ========================================================================
+        //  状态管理
+        // ========================================================================
+
+        const STORAGE_KEY = 'business_learning_data_v2';
+
+        function getDefaultData() {
+            const data = {};
+            STUDENT_NAMES.forEach(name => {
+                data[name] = {
+                    learned: new Array(KNOWLEDGE.length).fill(false),
+                    score: 0,
+                    passed: false,
+                    attempts: 0,
+                    completed: false
+                };
+            });
+            return data;
+        }
+
+        function loadAllData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    let needUpdate = false;
+                    STUDENT_NAMES.forEach(name => {
+                        if (!parsed[name]) {
+                            parsed[name] = { learned: new Array(KNOWLEDGE.length).fill(false), score: 0, passed: false, attempts: 0, completed: false };
+                            needUpdate = true;
+                        } else {
+                            if (!parsed[name].learned || parsed[name].learned.length !== KNOWLEDGE.length) {
+                                parsed[name].learned = new Array(KNOWLEDGE.length).fill(false);
+                                needUpdate = true;
+                            }
+                            if (parsed[name].score === undefined) parsed[name].score = 0;
+                            if (parsed[name].passed === undefined) parsed[name].passed = false;
+                            if (parsed[name].attempts === undefined) parsed[name].attempts = 0;
+                            if (parsed[name].completed === undefined) parsed[name].completed = false;
+                        }
+                    });
+                    if (needUpdate) localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+                    return parsed;
+                }
+            } catch(e) { console.warn('加载数据失败', e); }
+            const def = getDefaultData();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+            return def;
+        }
+
+        function saveAllData(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+        let appData = loadAllData();
+        let currentUser = '';
+        let quizIndex = 0;
+        let quizAnswers = [];
+        let quizSubmitted = [];
+        let quizQuestions = [];
+        let toastTimer = null;
+
+        // 教师后台密码
+        const ADMIN_PASSWORD = 'w20020720';
+
+        const $ = id => document.getElementById(id);
+        const pageLogin = $('page-login');
+        const pageLearn = $('page-learn');
+        const pageQuiz = $('page-quiz');
+        const pageResult = $('page-result');
+        const pageAdmin = $('page-admin');
+
+        const studentSelect = $('studentSelect');
+        const btnLogin = $('btnLogin');
+        const btnAdminGo = $('btnAdminGo');
+        const btnAdminBack = $('btnAdminBack');
+        const btnAdminRefresh = $('btnAdminRefresh');
+        const btnLearnBack = $('btnLearnBack');
+        const btnGoQuiz = $('btnGoQuiz');
+        const btnQuizBack = $('btnQuizBack');
+        const btnNextQuestion = $('btnNextQuestion');
+        const btnResultHome = $('btnResultHome');
+        const btnResultRetry = $('btnResultRetry');
+
+        const learnUserName = $('learnUserName');
+        const learnProgress = $('learnProgress');
+        const learnCardsContainer = $('learnCardsContainer');
+        const learnCompleteArea = $('learnCompleteArea');
+
+        const quizUserName = $('quizUserName');
+        const quizCounter = $('quizCounter');
+        const quizBar = $('quizBar');
+        const qText = $('qText');
+        const qOptions = $('qOptions');
+        const fillContainer = $('fillContainer');
+        const fillInput = $('fillInput');
+        const fillSubmit = $('fillSubmit');
+        const fillFeedback = $('fillFeedback');
+
+        const resultIcon = $('resultIcon');
+        const resultScore = $('resultScore');
+        const resultStatus = $('resultStatus');
+        const resultDetail = $('resultDetail');
+
+        const adminStats = $('adminStats');
+        const adminTbody = $('adminTbody');
+        const adminEmpty = $('adminEmpty');
+
+        // ========================================================================
+        //  Toast
+        // ========================================================================
+
+        function showToast(msg, type='info', duration=2000) {
+            const el = $('toast');
+            if (toastTimer) clearTimeout(toastTimer);
+            el.textContent = msg;
+            el.className = 'toast ' + type;
+            void el.offsetWidth;
+            el.classList.add('show');
+            toastTimer = setTimeout(() => { el.classList.remove('show'); toastTimer=null; }, duration);
+        }
+
+        // ========================================================================
+        //  页面切换
+        // ========================================================================
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(pageId);
+            if (target) target.classList.add('active');
+        }
+
+        // ========================================================================
+        //  登录页
+        // ========================================================================
+
+        function populateStudentSelect() {
+            studentSelect.innerHTML = '';
+            STUDENT_NAMES.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                studentSelect.appendChild(opt);
+            });
+        }
+
+        // ========================================================================
+        //  学习页
+        // ========================================================================
+
+        function renderLearnPage() {
+            const data = appData[currentUser];
+            if (!data) return;
+            learnUserName.textContent = '👤 ' + currentUser;
+
+            learnProgress.innerHTML = '';
+            KNOWLEDGE.forEach((k, idx) => {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                dot.textContent = idx+1;
+                if (data.learned[idx]) dot.classList.add('done');
+                else {
+                    const prevDone = idx===0 || data.learned[idx-1];
+                    if (!prevDone) dot.classList.add('locked');
+                    else dot.classList.add('active');
+                }
+                learnProgress.appendChild(dot);
+            });
+
+            learnCardsContainer.innerHTML = '';
+            let allDone = true;
+            KNOWLEDGE.forEach((k, idx) => {
+                const done = data.learned[idx];
+                if (!done) allDone = false;
+                const card = document.createElement('div');
+                card.className = 'learn-card' + (done ? ' done' : '');
+                card.dataset.idx = idx;
+                const prevDone = idx===0 || data.learned[idx-1];
+                const isActive = !done && (idx===0 || data.learned[idx-1]);
+                let statusHtml = '';
+                if (done) statusHtml = '<span class="learn-status success">✅ 已掌握</span>';
+                else if (isActive) statusHtml = '<span class="learn-status wait">⏳ 待学习</span>';
+                else statusHtml = '<span class="learn-status wait">🔒 请先学习上一条</span>';
+
+                card.innerHTML = `
+                    <div class="learn-index">知识点 ${idx+1} · ${k.title}</div>
+                    <div class="learn-content">${k.content}</div>
+                    <div class="learn-input-area">
+                        <input type="text" id="learnInput_${idx}" placeholder="输入关键词确认…" ${done || !isActive ? 'disabled' : ''} autocomplete="off">
+                        <button class="btn btn-primary btn-sm" id="learnBtn_${idx}" ${done || !isActive ? 'disabled' : ''}>确认</button>
+                        <span class="learn-status" id="learnStatus_${idx}">${statusHtml}</span>
+                    </div>
+                `;
+                learnCardsContainer.appendChild(card);
+
+                const input = card.querySelector('input');
+                const btn = card.querySelector('button');
+                if (btn && !btn.disabled) {
+                    btn.addEventListener('click', () => handleLearnConfirm(idx));
+                    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLearnConfirm(idx); });
+                }
+            });
+
+            if (allDone) {
+                learnCompleteArea.classList.remove('hidden');
+                if (!data.completed) { data.completed = true; saveAllData(appData); }
+            } else {
+                learnCompleteArea.classList.add('hidden');
+            }
+        }
+
+        function handleLearnConfirm(idx) {
+            const data = appData[currentUser];
+            if (!data) return;
+            if (data.learned[idx]) { showToast('已掌握！', 'info'); return; }
+            if (idx>0 && !data.learned[idx-1]) { showToast('请先学习上一个知识点！', 'error'); return; }
+            const input = document.getElementById('learnInput_'+idx);
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) { showToast('请输入关键词！', 'error'); return; }
+            const k = KNOWLEDGE[idx];
+            const matched = k.keywords.some(kw => val.includes(kw) || kw.includes(val));
+            if (matched) {
+                data.learned[idx] = true;
+                saveAllData(appData);
+                showToast('✅ 学习完成！', 'success');
+                renderLearnPage();
+                const nextIdx = idx+1;
+                if (nextIdx < KNOWLEDGE.length) {
+                    const nextInput = document.getElementById('learnInput_'+nextIdx);
+                    if (nextInput && !nextInput.disabled) setTimeout(() => nextInput.focus(), 200);
+                }
+            } else {
+                showToast('❌ 关键词不正确，请重新输入', 'error');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        // ========================================================================
+        //  答题页
+        // ========================================================================
+
+        function shuffleArray(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+        function initQuiz() {
+            quizQuestions = shuffleArray(QUIZ_QUESTIONS);
+            quizIndex = 0;
+            quizAnswers = new Array(quizQuestions.length).fill(null);
+            quizSubmitted = new Array(quizQuestions.length).fill(false);
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const data = appData[currentUser];
+            if (!data) return;
+            quizUserName.textContent = '👤 ' + currentUser;
+
+            if (quizIndex >= quizQuestions.length) { finishQuiz(); return; }
+
+            const q = quizQuestions[quizIndex];
+            const total = quizQuestions.length;
+            const idx = quizIndex;
+            const submitted = quizSubmitted[idx];
+
+            quizCounter.textContent = `${idx+1} / ${total}`;
+            quizBar.style.width = `${((idx) / total) * 100}%`;
+
+            qText.textContent = q.text;
+
+            fillContainer.classList.add('hidden');
+            qOptions.classList.remove('hidden');
+
+            qOptions.innerHTML = '';
+            fillInput.value = '';
+            fillFeedback.textContent = '';
+            fillFeedback.className = 'fill-feedback';
+
+            if (q.type === 'single' || q.type === 'multi') {
+                const letters = ['A','B','C','D'];
+                const selected = quizAnswers[idx];
+                const isMulti = q.type === 'multi';
+
+                q.options.forEach((optText, optIdx) => {
+                    const div = document.createElement('div');
+                    div.className = 'opt';
+                    if (submitted) div.classList.add('disabled');
+
+                    let isSelected = false;
+                    if (isMulti) {
+                        if (Array.isArray(selected) && selected.includes(optIdx)) isSelected = true;
+                    } else {
+                        if (selected === optIdx) isSelected = true;
+                    }
+                    if (isSelected) div.classList.add('selected');
+
+                    if (submitted) {
+                        const correct = isMulti ? q.answer.includes(optIdx) : q.answer === optIdx;
+                        if (correct) div.classList.add('correct');
+                        else if (isSelected && !correct) div.classList.add('wrong');
+                    }
+
+                    div.innerHTML = `<span class="letter">${letters[optIdx]}.</span> ${optText}`;
+                    if (!submitted) {
+                        div.addEventListener('click', () => {
+                            if (isMulti) {
+                                let current = quizAnswers[idx];
+                                if (!Array.isArray(current)) current = [];
+                                const index = current.indexOf(optIdx);
+                                if (index > -1) current.splice(index, 1);
+                                else current.push(optIdx);
+                                quizAnswers[idx] = current;
+                                renderQuizQuestion();
+                            } else {
+                                quizAnswers[idx] = optIdx;
+                                renderQuizQuestion();
+                            }
+                        });
+                    }
+                    qOptions.appendChild(div);
+                });
+
+                if (isMulti && !submitted) {
+                    const hint = document.createElement('div');
+                    hint.style.cssText = 'margin-top:12px;font-size:14px;color:#5e6f7e;';
+                    hint.textContent = '💡 点击选项切换选中（可多选），然后点击“下一题”提交。';
+                    qOptions.appendChild(hint);
+                }
+                if (q.type === 'single' && !submitted) {
+                    const hint = document.createElement('div');
+                    hint.style.cssText = 'margin-top:12px;font-size:14px;color:#5e6f7e;';
+                    hint.textContent = '💡 点击选项即选中，再点击“下一题”提交。';
+                    qOptions.appendChild(hint);
+                }
+
+            } else if (q.type === 'fill') {
+                qOptions.classList.add('hidden');
+                fillContainer.classList.remove('hidden');
+                if (submitted) {
+                    fillInput.disabled = true;
+                    fillSubmit.disabled = true;
+                    const userAns = quizAnswers[idx] || '';
+                    const correct = q.answer.some(kw => userAns.includes(kw) || kw.includes(userAns));
+                    fillFeedback.textContent = correct ? '✅ 回答正确！' : `❌ 正确答案：${q.answer.join(' 或 ')}`;
+                    fillFeedback.className = 'fill-feedback ' + (correct ? 'correct' : 'wrong');
+                } else {
+                    fillInput.disabled = false;
+                    fillSubmit.disabled = false;
+                    fillInput.value = '';
+                    fillInput.focus();
+                    const submitFill = () => {
+                        const val = fillInput.value.trim();
+                        if (!val) { showToast('请输入答案', 'error'); return; }
+                        quizAnswers[idx] = val;
+                        quizSubmitted[idx] = true;
+                        renderQuizQuestion();
+                    };
+                    fillSubmit.onclick = submitFill;
+                    fillInput.onkeydown = (e) => { if (e.key === 'Enter') submitFill(); };
+                }
+            }
+
+            const isSubmitted = quizSubmitted[idx];
+            const isLast = idx === total - 1;
+            if (isSubmitted) {
+                btnNextQuestion.disabled = false;
+                btnNextQuestion.textContent = isLast ? '📊 查看结果' : '下一题 →';
+            } else {
+                let canSubmit = false;
+                if (q.type === 'single') {
+                    canSubmit = quizAnswers[idx] !== null && quizAnswers[idx] !== undefined;
+                } else if (q.type === 'multi') {
+                    const ans = quizAnswers[idx];
+                    canSubmit = Array.isArray(ans) && ans.length > 0;
+                } else if (q.type === 'fill') {
+                    canSubmit = false;
+                }
+                btnNextQuestion.disabled = !canSubmit;
+                btnNextQuestion.textContent = isLast ? '📊 查看结果' : '下一题 →';
+            }
+
+            document.querySelector('#page-quiz .quiz-card').scrollIntoView({ behavior:'smooth', block:'start' });
+        }
+
+        function handleNextQuestion() {
+            const idx = quizIndex;
+            const total = quizQuestions.length;
+            const q = quizQuestions[idx];
+            const submitted = quizSubmitted[idx];
+
+            if (!submitted) {
+                if (q.type === 'multi') {
+                    const ans = quizAnswers[idx];
+                    if (!Array.isArray(ans) || ans.length === 0) {
+                        showToast('请至少选择一个选项', 'error');
+                        return;
+                    }
+                } else if (q.type === 'single') {
+                    if (quizAnswers[idx] === null || quizAnswers[idx] === undefined) {
+                        showToast('请选择一个选项', 'error');
+                        return;
+                    }
+                } else if (q.type === 'fill') {
+                    if (!quizAnswers[idx]) {
+                        showToast('请先填写答案并确认', 'error');
+                        return;
+                    }
+                }
+                quizSubmitted[idx] = true;
+                renderQuizQuestion();
+                return;
+            }
+
+            if (idx < total - 1) {
+                quizIndex++;
+                renderQuizQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            const total = quizQuestions.length;
+            let correct = 0;
+            quizQuestions.forEach((q, idx) => {
+                const userAns = quizAnswers[idx];
+                if (q.type === 'single') {
+                    if (userAns === q.answer) correct++;
+                } else if (q.type === 'multi') {
+                    if (Array.isArray(userAns) && Array.isArray(q.answer)) {
+                        const sorted1 = [...userAns].sort();
+                        const sorted2 = [...q.answer].sort();
+                        if (sorted1.length === sorted2.length && sorted1.every((v,i) => v===sorted2[i])) correct++;
+                    }
+                } else if (q.type === 'fill') {
+                    const match = q.answer.some(kw => userAns && (userAns.includes(kw) || kw.includes(userAns)));
+                    if (match) correct++;
+                }
+            });
+
+            const data = appData[currentUser];
+            if (data) {
+                data.score = correct;
+                data.passed = correct >= 16;
+                data.attempts = (data.attempts || 0) + 1;
+                data.completed = true;
+                saveAllData(appData);
+            }
+
+            showResultPage(correct, data.passed);
+        }
+
+        // ========================================================================
+        //  结果页
+        // ========================================================================
+
+        function showResultPage(score, passed) {
+            showPage('page-result');
+            const total = QUIZ_QUESTIONS.length;
+            if (passed) {
+                resultIcon.textContent = '🎉';
+                resultStatus.textContent = '✅ 合格！太棒了！';
+                resultStatus.className = 'result-status pass';
+                resultDetail.innerHTML = `你答对了 <strong>${score}</strong> 题（共 ${total} 题），正确率 <strong>${Math.round(score/total*100)}%</strong>，成功通过挑战！👏`;
+                btnResultRetry.style.display = 'none';
+            } else {
+                resultIcon.textContent = '😅';
+                resultStatus.textContent = '❌ 未合格，需要重新挑战';
+                resultStatus.className = 'result-status fail';
+                resultDetail.innerHTML = `你答对了 <strong>${score}</strong> 题（共 ${total} 题），正确率 <strong>${Math.round(score/total*100)}%</strong>，需要 <strong>16 题</strong> 及以上才能通过。再接再厉！💪`;
+                btnResultRetry.style.display = 'inline-flex';
+            }
+            resultScore.innerHTML = `${score} <span>/ ${total}</span>`;
+        }
+
+        // ========================================================================
+        //  教师后台（含密码验证 & 重置功能）
+        // ========================================================================
+
+        // 重置某个学生的数据
+        function resetStudentData(name) {
+            if (!confirm(`确定要重置学生“${name}”的所有数据吗？\n重置后该学生的进度、得分和尝试次数将被清零。`)) return;
+            if (!appData[name]) {
+                showToast('学生数据不存在', 'error');
+                return;
+            }
+            // 重置为初始状态
+            appData[name] = {
+                learned: new Array(KNOWLEDGE.length).fill(false),
+                score: 0,
+                passed: false,
+                attempts: 0,
+                completed: false
+            };
+            saveAllData(appData);
+            showToast(`学生“${name}”已重置，可以重新学习。`, 'success');
+            renderAdmin(); // 刷新表格
+        }
+
+        function renderAdmin() {
+            const data = appData;
+            const names = STUDENT_NAMES;
+            let totalStudents = names.length;
+            let completedCount = 0, passedCount = 0, totalScoreSum = 0, scoreCount = 0;
+            names.forEach(name => {
+                const d = data[name];
+                if (d) {
+                    if (d.completed) completedCount++;
+                    if (d.passed) passedCount++;
+                    if (d.score > 0 || d.completed) { totalScoreSum += d.score; scoreCount++; }
+                }
+            });
+            const avgScore = scoreCount > 0 ? (totalScoreSum/scoreCount).toFixed(1) : '—';
+            adminStats.innerHTML = `
+                <div class="stat-card"><div class="num">${totalStudents}</div><div class="label">总学生</div></div>
+                <div class="stat-card"><div class="num">${completedCount}</div><div class="label">已完成学习</div></div>
+                <div class="stat-card"><div class="num">${passedCount}</div><div class="label">已通过</div></div>
+                <div class="stat-card"><div class="num">${avgScore}</div><div class="label">平均得分</div></div>
+            `;
+
+            const tbody = adminTbody;
+            tbody.innerHTML = '';
+            let hasData = false;
+            names.forEach(name => {
+                const d = data[name];
+                if (!d) return;
+                hasData = true;
+                const learnedCount = d.learned ? d.learned.filter(Boolean).length : 0;
+                const totalLearn = KNOWLEDGE.length;
+                const scoreDisplay = d.completed ? d.score : '—';
+                let statusBadge = '';
+                if (d.passed) statusBadge = '<span class="badge badge-pass">✅ 通过</span>';
+                else if (d.completed && !d.passed) statusBadge = '<span class="badge badge-fail">❌ 未通过</span>';
+                else if (learnedCount === totalLearn) statusBadge = '<span class="badge badge-pending">⏳ 待答题</span>';
+                else statusBadge = '<span class="badge badge-pending">📖 学习中</span>';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${name}</strong></td>
+                    <td>${learnedCount} / ${totalLearn}</td>
+                    <td>${scoreDisplay}</td>
+                    <td>${statusBadge}</td>
+                    <td>${d.attempts || 0}</td>
+                    <td><button class="btn btn-danger btn-xs" data-name="${name}">重置</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // 绑定重置事件
+            tbody.querySelectorAll('button[data-name]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const name = e.target.getAttribute('data-name');
+                    resetStudentData(name);
+                });
+            });
+
+            adminEmpty.style.display = hasData ? 'none' : 'block';
+        }
+
+        // 教师后台登录验证
+        function enterAdmin() {
+            const pwd = prompt('请输入教师后台密码：');
+            if (pwd === null) return; // 用户取消
+            if (pwd === ADMIN_PASSWORD) {
+                showPage('page-admin');
+                renderAdmin();
+                showToast('欢迎进入教师后台', 'success');
+            } else {
+                showToast('密码错误！', 'error');
+            }
+        }
+
+        // ========================================================================
+        //  事件绑定
+        // ========================================================================
+
+        btnLogin.addEventListener('click', () => {
+            const name = studentSelect.value;
+            if (!name) { showToast('请选择学生姓名', 'error'); return; }
+            currentUser = name;
+            if (!appData[name]) {
+                appData[name] = { learned: new Array(KNOWLEDGE.length).fill(false), score: 0, passed: false, attempts: 0, completed: false };
+                saveAllData(appData);
+            }
+            showPage('page-learn');
+            renderLearnPage();
+            showToast('欢迎回来，' + name + '！', 'success');
+        });
+
+        studentSelect.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnLogin.click(); });
+
+        // 教师后台入口 - 需要密码
+        btnAdminGo.addEventListener('click', enterAdmin);
+
+        btnAdminBack.addEventListener('click', () => { showPage('page-login'); });
+        btnAdminRefresh.addEventListener('click', () => { appData = loadAllData(); renderAdmin(); showToast('数据已刷新', 'info'); });
+
+        btnLearnBack.addEventListener('click', () => {
+            if (confirm('确定返回登录页吗？学习进度会自动保存。')) showPage('page-login');
+        });
+
+        btnGoQuiz.addEventListener('click', () => {
+            const data = appData[currentUser];
+            if (!data) return;
+            const allDone = data.learned.every(Boolean);
+            if (!allDone) { showToast('请先完成所有知识点的学习！', 'error'); return; }
+            showPage('page-quiz');
+            initQuiz();
+        });
+
+        btnNextQuestion.addEventListener('click', handleNextQuestion);
+
+        btnQuizBack.addEventListener('click', () => {
+            if (confirm('确定退出答题吗？进度将丢失。')) { showPage('page-learn'); renderLearnPage(); }
+        });
+
+        btnResultHome.addEventListener('click', () => { showPage('page-login'); });
+        btnResultRetry.addEventListener('click', () => {
+            const data = appData[currentUser];
+            if (data) { data.score = 0; data.passed = false; saveAllData(appData); }
+            showPage('page-quiz');
+            initQuiz();
+            showToast('重新挑战开始！加油！💪', 'info');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const quizPage = document.getElementById('page-quiz');
+                if (quizPage.classList.contains('active')) {
+                    if (!btnNextQuestion.disabled) btnNextQuestion.click();
+                }
+            }
+        });
+
+        // ========================================================================
+        //  初始化
+        // ========================================================================
+
+        populateStudentSelect();
+        if (studentSelect.options.length > 0) studentSelect.selectedIndex = 0;
+        showPage('page-login');
+        setTimeout(() => studentSelect.focus(), 300);
+
+        console.log('📚 商业知识学习系统 v2.1（教师密码保护 + 重置功能）已启动！');
+        console.log('👥 学生总数:', STUDENT_NAMES.length);
+        console.log('📖 知识点数:', KNOWLEDGE.length);
+        console.log('📝 总题数:', QUIZ_QUESTIONS.length);
+        console.log('🔐 教师密码已设置');
+    </script>
+</body>
+</html>
